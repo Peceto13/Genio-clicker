@@ -1,3 +1,4 @@
+
 name: Build APK
 on: [push, workflow_dispatch]
 jobs:
@@ -13,6 +14,17 @@ jobs:
         with:
           gradle-version: 8.7
       - run: unzip -q GenioClicker.zip -d proj
+      - name: Ícono
+        run: |
+          if [ -f icon.png ]; then
+            R=proj/app/src/main/res
+            for s in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+              set -- $s
+              mkdir -p $R/mipmap-$1
+              convert icon.png -resize ${2}x${2} -background none -gravity center -extent ${2}x${2} $R/mipmap-$1/ic_launcher.png
+            done
+            sed -i 's#<application#<application android:icon="@mipmap/ic_launcher"#' proj/app/src/main/AndroidManifest.xml
+          fi
       - run: gradle assembleDebug --no-daemon
         working-directory: proj
       - uses: actions/upload-artifact@v4
